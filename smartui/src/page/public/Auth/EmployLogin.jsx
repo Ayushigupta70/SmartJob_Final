@@ -35,7 +35,7 @@ const LoginPage = () => {
     try {
       const loginResponse = await dispatch(login(formData)).unwrap();
       const token = loginResponse.token;
-      const role = (loginResponse.user || loginResponse.users)?.role?.toLowerCase(); // 🔑 normalize
+      const role = loginResponse.role?.toLowerCase(); // fix here
 
       // Save to localStorage
       localStorage.setItem("authToken", token);
@@ -43,7 +43,7 @@ const LoginPage = () => {
 
       console.log("Role received:", role);
 
-      setSuccess(true); // ✅ show success alert
+      setSuccess(true);
 
       // Redirect based on role
       if (role === "admin") {
@@ -53,9 +53,10 @@ const LoginPage = () => {
       }
     } catch (err) {
       console.error("Login failed", err);
-      setSuccess(false); // reset if failed
+      setSuccess(false);
     }
   };
+
 
   return (
     <Container maxWidth="lg">

@@ -27,7 +27,7 @@ const CandidateLoginPage = () => {
   useEffect(() => {
     // Redirect if token exists (already logged in)
     if (token) {
-      navigate("/profile");
+      navigate("/");
     }
   }, [token, navigate]);
 
@@ -40,7 +40,7 @@ const CandidateLoginPage = () => {
     if (loginUser.fulfilled.match(resultAction)) {
       setSuccess(true);
       setTimeout(() => {
-        navigate("/profile");
+        navigate("/");
       }, 1500);
     } else {
       setSuccess(false);

@@ -35,6 +35,7 @@ const PostJobPage = ({ editMode = false, existingJob = {}, onUpdate }) => {
     jobType: "",
     experienceLevel: "",
     location: "",
+    company: "",
     skill: [],
     postingDate: today, // ✅ Always today's date
     applicationDeadline: "",
@@ -115,6 +116,18 @@ const PostJobPage = ({ editMode = false, existingJob = {}, onUpdate }) => {
         <CardContent sx={{ p: 4 }}>
           <Box component="form" onSubmit={handleSubmit}>
             <Grid container spacing={3}>
+              {/* Company */}
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  label="Company Name"
+                  name="company"
+                  value={jobData.company}
+                  onChange={handleInputChange}
+                  required
+                />
+              </Grid>
+
               {/* Job Title */}
               <Grid item xs={12}>
                 <TextField

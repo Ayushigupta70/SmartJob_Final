@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema(
       match: [/^\S+@\S+\.\S+$/, "Please provide a valid email address"],
     },
     pendingEmail: {
-      type: String, 
+      type: String,
       lowercase: true,
       match: [/^\S+@\S+\.\S+$/, "Please provide a valid email address"],
     },
@@ -30,6 +30,23 @@ const userSchema = new mongoose.Schema(
       required: [true, "Phone Number is required"],
       match: [/^[0-9]{10}$/, "Phone number must be 10 digits"],
     },
+
+    // ✅ Newly added fields
+    dob: {
+      type: Date,
+      required: [true, "Date of Birth is required"],
+    },
+    location: {
+      type: String,
+      required: [true, "Location is required"],
+      trim: true,
+    },
+    hometown: {
+      type: String,
+      required: [true, "Hometown is required"],
+      trim: true,
+    },
+
     linkedin: {
       type: String,
       required: [true, "LinkedIn URL is required"],
@@ -64,6 +81,26 @@ const userSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+
+    // ✅ Job applications
+    appliedJobs: [
+      {
+        job: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: "Job",
+          required: true,
+        },
+        appliedAt: {
+          type: Date,
+          default: Date.now,
+        },
+        status: {
+          type: String,
+          enum: ["applied", "under review", "shortlisted", "rejected", "hired"],
+          default: "applied",
+        },
+      },
+    ],
   },
   { timestamps: true }
 );

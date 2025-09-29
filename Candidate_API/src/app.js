@@ -20,6 +20,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
+
 app.get("/", (req, res) => {
   res.send("Smart Job Portal Candidate Module API is running...");
 });

@@ -50,12 +50,13 @@ const employAuthSlice = createSlice({
             })
             .addCase(login.fulfilled, (state, action) => {
                 state.loading = false;
-                const user = action.payload.user || action.payload.users;
-                state.token = action.payload.token;
+                const user = action.payload; // use the payload directly
+                state.token = user.token;
                 state.users = user;
-                state.role = user?.role?.toLowerCase() || null;
+                state.role = user.role?.toLowerCase() || null;
                 state.isAutenticated = true;
             })
+
             .addCase(login.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.payload || "Login failed";

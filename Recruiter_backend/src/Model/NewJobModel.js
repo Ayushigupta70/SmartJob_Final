@@ -1,70 +1,74 @@
 const mongoose = require("mongoose")
 
 const newjobSchema = mongoose.Schema({
-    jobId:{
-        type:String,
-        unique:true,
-        require:true,
+    jobId: {
+        type: String,
+        unique: true,
+        require: true,
     },
-    jobTitle:{
-        type:String,
-        require:true,
+    company: {
+        type: String,
+        require: true,
     },
-    jobDescription:{
-        type:String,
-        require:true,
+    jobTitle: {
+        type: String,
+        require: true,
     },
-    requiredSkillandQualification:{
-        type:String,
-        require:true,
-    }, 
-    skill:{
-        type:[String],
-        require:true,
+    jobDescription: {
+        type: String,
+        require: true,
     },
-    minimumSalary:{
-        type:Number,
-        require:true,
+    requiredSkillandQualification: {
+        type: String,
+        require: true,
     },
-    maximumSalary:{
-        type:Number,
-        require:true,
+    skill: {
+        type: [String],
+        require: true,
     },
-    jobType:{
-        type:String,
+    minimumSalary: {
+        type: Number,
+        require: true,
+    },
+    maximumSalary: {
+        type: Number,
+        require: true,
+    },
+    jobType: {
+        type: String,
         enum: ["Full-time", "Part-time", "Internship", "Contract", "Remote"],
-        require:true,
+        require: true,
     },
-    experienceLevel:{
-        type:String,
+    experienceLevel: {
+        type: String,
         enum: ["Fresher", "Junior", "Mid", "Senior", "Lead"],
-        require:true,
+        require: true,
     },
-    location:{
-        type:String,
-        require:true,
+    location: {
+        type: String,
+        require: true,
     },
-    postingDate:{
-        type:Date,
-        require:true,
+    postingDate: {
+        type: Date,
+        require: true,
     },
-    applicationDeadline:{
-        type:Date,
-        require:true,
+    applicationDeadline: {
+        type: Date,
+        require: true,
     },
-    status:{
-        type:String,
-        enum:['Active', 'Expired'],
-        default:"Active",
+    status: {
+        type: String,
+        enum: ['Active', 'Expired'],
+        default: "Active",
     }
-},{timestamps:true})
+}, { timestamps: true })
 newjobSchema.pre('validate', function (next) {
-  if (!this.jobId) {
-    const randomDigits = Math.floor(1000 + Math.random() * 9000);
-    this.jobId = `jd_${randomDigits}post`;
-  }
-  next();
+    if (!this.jobId) {
+        const randomDigits = Math.floor(1000 + Math.random() * 9000);
+        this.jobId = `jd_${randomDigits}post`;
+    }
+    next();
 });
 
 const newjob = mongoose.model('NewJobModel', newjobSchema);
-module.exports= newjob;
+module.exports = newjob;

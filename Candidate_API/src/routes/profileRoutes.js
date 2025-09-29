@@ -3,9 +3,10 @@ import {
   updateProfile,
   viewProfile,
   deleteProfile,
-  verifyUpdatedEmail
+  verifyUpdatedEmail,
+  applyToJob
 } from "../controllers/profileController.js";
-import { protect,authorizeRole } from "../middlewares/authMiddleware.js";
+import { protect, authorizeRole } from "../middlewares/authMiddleware.js";
 import upload from "../middlewares/uploadMiddleware.js";
 
 const router = express.Router();
@@ -40,5 +41,5 @@ router.get(
 
 // Verify updated email
 router.post("/verify-email-update", protect, verifyUpdatedEmail);
-
+router.post("/apply-job", protect, applyToJob);
 export default router;

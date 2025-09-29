@@ -2,11 +2,14 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "../features/candidate/loginslice.js";
 import employAuthReducer from "../features/employ/employAuthSlice.js"
+import jobSlice from "../features/jobs/JobSlice.js";
 
 const store = configureStore({
   reducer: {
     auth: authReducer,
-    employAuth: employAuthReducer
+    employAuth: employAuthReducer,
+    jobs: jobSlice
+
 
     // You can add more slices here in the future
     // example: jobs: jobsReducer

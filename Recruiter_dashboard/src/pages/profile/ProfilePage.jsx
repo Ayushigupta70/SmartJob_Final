@@ -1,4 +1,4 @@
-import React, { useState ,useEffect} from "react";
+import React, { useState, useEffect } from "react";
 import {
   Box,
   Typography,
@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import { Edit, Save, Cancel, Person, Upload } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
-import { updateRecruiterProfile,fetchUserProfile } from "../../slice/RegisterSlice";
+import { updateRecruiterProfile, fetchUserProfile } from "../../slice/RegisterSlice";
 
 const ProfilePage = () => {
   const dispatch = useDispatch();
@@ -20,7 +20,7 @@ const ProfilePage = () => {
   const [editMode, setEditMode] = useState(false);
   const [formData, setFormData] = useState(user || {});
   const [preview, setPreview] = useState(user?.photo || "");
-useEffect(() => {
+  useEffect(() => {
     dispatch(fetchUserProfile());
   }, [dispatch]);
 
@@ -35,38 +35,38 @@ useEffect(() => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
- // Save profile update
-const handleSave = () => {
-  const formDataToSend = new FormData();
+  // Save profile update
+  const handleSave = () => {
+    const formDataToSend = new FormData();
 
-  // Append text fields
-  Object.keys(formData).forEach((key) => {
-    if (key !== "photo") {
-      formDataToSend.append(key, formData[key]);
+    // Append text fields
+    Object.keys(formData).forEach((key) => {
+      if (key !== "photo") {
+        formDataToSend.append(key, formData[key]);
+      }
+    });
+
+    // Append photo if exists (only File, not Base64)
+    if (formData.photo instanceof File) {
+      formDataToSend.append("photo", formData.photo);
     }
-  });
 
-  // Append photo if exists (only File, not Base64)
-  if (formData.photo instanceof File) {
-    formDataToSend.append("photo", formData.photo);
-  }
-
-  dispatch(updateRecruiterProfile(formDataToSend)).then((res) => {
-    if (!res.error) {
-      setEditMode(false);
-    }
-  });
-};
+    dispatch(updateRecruiterProfile(formDataToSend)).then((res) => {
+      if (!res.error) {
+        setEditMode(false);
+      }
+    });
+  };
 
 
   // Handle photo preview (local only – upload logic can be added later)
- const handlePhotoChange = (e) => {
-  const file = e.target.files[0];
-  if (file) {
-    setFormData({ ...formData, photo: file }); // store file object
-    setPreview(URL.createObjectURL(file)); // preview
-  }
-};
+  const handlePhotoChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData({ ...formData, photo: file }); // store file object
+      setPreview(URL.createObjectURL(file)); // preview
+    }
+  };
 
 
   return (
@@ -84,18 +84,18 @@ const handleSave = () => {
             <CardContent sx={{ p: 4 }}>
               <Box sx={{ display: "flex", alignItems: "center", mb: 4 }}>
                 <Box sx={{ position: "relative", mr: 3 }}>
-<Avatar
-  src={editMode ? preview : user?.photo}
-  sx={{
-    width: 80,
-    height: 80,
-    background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
-    fontSize: "2rem",
-    fontWeight: "bold",
-  }}
->
-  {!user?.photo && formData?.fullName?.charAt(0)?.toUpperCase()}
-</Avatar>
+                  <Avatar
+                    src={editMode ? preview : user?.photo}
+                    sx={{
+                      width: 80,
+                      height: 80,
+                      background: "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)",
+                      fontSize: "2rem",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    {!user?.photo && formData?.fullName?.charAt(0)?.toUpperCase()}
+                  </Avatar>
                   {editMode && (
                     <label htmlFor="upload-photo">
                       <input
@@ -143,7 +143,7 @@ const handleSave = () => {
                         value={formData.role || ""}
                         onChange={handleChange}
                         fullWidth
-                        sx={{ mb: 2}}
+                        sx={{ mb: 2 }}
                       />
                       <TextField
                         name="email"
@@ -151,7 +151,7 @@ const handleSave = () => {
                         value={formData.email || ""}
                         onChange={handleChange}
                         fullWidth
-                        sx={{mb:2}}
+                        sx={{ mb: 2 }}
                       />
                       <TextField
                         name="phoneNumber"
@@ -186,13 +186,13 @@ const handleSave = () => {
                       startIcon={<Save />}
                       onClick={handleSave}
                       disabled={loading}
-                      sx={{ mr: 1}}
+                      sx={{ mr: 1 }}
                     >
                       Save
                     </Button>
                     <Button
                       variant="outlined"
-                      size="small" 
+                      size="small"
                       sx={{ minWidth: 100, fontSize: "0.9rem", textTransform: "none" }}
                       startIcon={<Cancel />}
                       onClick={() => setEditMode(false)}

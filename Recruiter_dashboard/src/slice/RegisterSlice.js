@@ -1,6 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "../utils/axios";
-import {jwtDecode} from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 
 const safeJSONParse = (key) => {
   try {
@@ -20,7 +20,7 @@ const setAutoLogout = (dispatch, token) => {
     if (decoded.exp) {
       const expiryTime = decoded.exp * 1000; // convert to ms
       const remainingTime = expiryTime - Date.now();
- 
+
       if (logoutTimer) clearTimeout(logoutTimer);
 
       if (remainingTime > 0) {
@@ -174,22 +174,22 @@ const registerSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-        .addCase(fetchUserProfile.pending, (state) => {
-      state.loading = true;
-      state.error = null;
-    })
-    .addCase(fetchUserProfile.fulfilled, (state, action) => {
-      state.loading = false;
-      state.user = action.payload;
-      state.error = null;
+      .addCase(fetchUserProfile.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchUserProfile.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+        state.error = null;
 
-      // Update localStorage with fresh user data
-      localStorage.setItem("user", JSON.stringify(action.payload));
-    })
-    .addCase(fetchUserProfile.rejected, (state, action) => {
-      state.loading = false;
-      state.error = action.payload;
-    })
+        // Update localStorage with fresh user data
+        localStorage.setItem("user", JSON.stringify(action.payload));
+      })
+      .addCase(fetchUserProfile.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
       // Update recruiter profile
       .addCase(updateRecruiterProfile.pending, (state) => {
         state.loading = true;

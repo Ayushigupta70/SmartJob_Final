@@ -42,11 +42,11 @@ const Header = ({ handleDrawerToggle, isMobile }) => {
   const handleMenuClose = () => setAnchorEl(null);
 
   const handleLogout = () => {
-  localStorage.removeItem("authToken");
-  localStorage.removeItem("userRole");
-  handleMenuClose();
-  window.location.href = "http://localhost:5174/login";
-};
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("userRole");
+    handleMenuClose();
+    window.location.href = "http://localhost:5173/login";
+  };
 
 
   const handleProfileClick = () => {

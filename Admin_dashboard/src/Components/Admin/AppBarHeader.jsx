@@ -32,15 +32,15 @@ const AppHeader = () => {
   };
 
   const handleLogout = () => {
-  localStorage.removeItem("authToken");
-  localStorage.removeItem("userRole");
-  handleMenuClose();
-  window.location.href = "http://localhost:5174/login";
-};
+    localStorage.removeItem("authToken");
+    localStorage.removeItem("userRole");
+    handleMenuClose();
+    window.location.href = "http://localhost:5173/login";
+  };
 
   return (
-    <AppBar position="fixed" sx={{ bgcolor: "#26A69A", boxShadow: "none", borderBottom: "1px solid #80CBC4"}}>
-      <Toolbar sx={{ justifyContent: "flex-end", gap: 2 }}> 
+    <AppBar position="fixed" sx={{ bgcolor: "#26A69A", boxShadow: "none", borderBottom: "1px solid #80CBC4" }}>
+      <Toolbar sx={{ justifyContent: "flex-end", gap: 2 }}>
         {/* Search Box */}
         <TextField
           size="small"

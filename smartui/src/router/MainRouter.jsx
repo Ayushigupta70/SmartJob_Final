@@ -11,6 +11,7 @@ import About from "../page/public/About";
 import Candidate from "../page/public/Auth/CandidateLogin.jsx";
 import CandidateRegister from "../page/public/Auth/CandidateRegister.jsx";
 import ProfilePage from "../page/public/ProfilePage";
+import UpdateProfile from "../page/public/UpdateProfile.jsx";
 const routers = createBrowserRouter([
     {
         path: "/",
@@ -64,6 +65,10 @@ const routers = createBrowserRouter([
             {
                 path: "/profile",
                 element: <ProfilePage />
+            },
+            {
+                path: "/update-profile",
+                element: <UpdateProfile />
             }
         ],
     },

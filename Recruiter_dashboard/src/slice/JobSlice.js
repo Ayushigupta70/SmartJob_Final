@@ -2,21 +2,21 @@ import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from '../utils/axios';
 
 
-export const createJob = createAsyncThunk("jobs/createJob",async (jobData, thunkApi) => {
-    try {
-      const res = await axios.post(`jobs/`, jobData);
-      return res.data.data; 
-    } catch (err) {
-      return thunkApi.rejectWithValue(
-        err.response?.data?.message || "Failed to create job"
-      );
-    }
+export const createJob = createAsyncThunk("jobs/createJob", async (jobData, thunkApi) => {
+  try {
+    const res = await axios.post(`/`, jobData);
+    return res.data.data;
+  } catch (err) {
+    return thunkApi.rejectWithValue(
+      err.response?.data?.message || "Failed to create job"
+    );
   }
+}
 );
 export const fetchJobs = createAsyncThunk("jobs/fetchJobs", async (_, thunkApi) => {
   try {
-    const res = await axios.get(`jobs/`);
-    return res.data.data;  
+    const res = await axios.get(`/`);
+    return res.data.data;
   } catch (err) {
     return thunkApi.rejectWithValue(
       err.response?.data?.message || "Failed to fetch jobs"
@@ -25,7 +25,7 @@ export const fetchJobs = createAsyncThunk("jobs/fetchJobs", async (_, thunkApi) 
 });
 export const fetchJobStats = createAsyncThunk("jobs/fetchJobStats", async (_, thunkApi) => {
   try {
-    const res = await axios.get(`jobs/stats`);
+    const res = await axios.get(`/`);
     return res.data.data;
   } catch (err) {
     return thunkApi.rejectWithValue(
@@ -34,31 +34,31 @@ export const fetchJobStats = createAsyncThunk("jobs/fetchJobStats", async (_, th
   }
 });
 
-export const updateJob = createAsyncThunk("jobs/updateJob",async (jobData, thunkApi) => {
-    try {
-      const res = await axios.put(`jobs/${jobData._id}`, jobData);
-      return res.data.data;
-    } catch (err) {
-      return thunkApi.rejectWithValue(
-        err.response?.data?.message || "Failed to update job"
-      );
-    }
+export const updateJob = createAsyncThunk("jobs/updateJob", async (jobData, thunkApi) => {
+  try {
+    const res = await axios.put(`/${jobData._id}`, jobData);
+    return res.data.data;
+  } catch (err) {
+    return thunkApi.rejectWithValue(
+      err.response?.data?.message || "Failed to update job"
+    );
   }
+}
 )
-export const deleteJob = createAsyncThunk("jobs/deleteJob",async (jobId, thunkApi) => {
-    try {
-      await axios.delete(`jobs/${jobId}`);
-      return jobId;
-    } catch (err) {
-      return thunkApi.rejectWithValue(
-        err.response?.data?.message || "Failed to delete job"
-      );
-    }
+export const deleteJob = createAsyncThunk("jobs/deleteJob", async (jobId, thunkApi) => {
+  try {
+    await axios.delete(`/${jobId}`);
+    return jobId;
+  } catch (err) {
+    return thunkApi.rejectWithValue(
+      err.response?.data?.message || "Failed to delete job"
+    );
   }
+}
 );
 const initialState = {
   jobs: [],
-  jobs2:[],
+  jobs2: [],
   loading: false,
   error: null,
   success: false,
@@ -91,10 +91,10 @@ const jobSlice = createSlice({
       state.loading = true;
       state.error = null;
     });
-   builder.addCase(fetchJobs.fulfilled, (state, action) => {
-  state.loading = false;
-  state.jobs2 = action.payload; 
-});
+    builder.addCase(fetchJobs.fulfilled, (state, action) => {
+      state.loading = false;
+      state.jobs2 = action.payload;
+    });
     builder.addCase(fetchJobs.rejected, (state, action) => {
       state.loading = false;
       state.error = action.payload;
@@ -109,17 +109,17 @@ const jobSlice = createSlice({
       state.jobs = state.jobs.filter((job) => job._id !== action.payload);
     });
     builder.addCase(fetchJobStats.pending, (state) => {
-  state.loading = true;
-  state.error = null;
-});
-builder.addCase(fetchJobStats.fulfilled, (state, action) => {
-  state.loading = false;
-  state.stats = action.payload;  // ✅ save stats
-});
-builder.addCase(fetchJobStats.rejected, (state, action) => {
-  state.loading = false;
-  state.error = action.payload;
-});
+      state.loading = true;
+      state.error = null;
+    });
+    builder.addCase(fetchJobStats.fulfilled, (state, action) => {
+      state.loading = false;
+      state.stats = action.payload;  // ✅ save stats
+    });
+    builder.addCase(fetchJobStats.rejected, (state, action) => {
+      state.loading = false;
+      state.error = action.payload;
+    });
 
   },
 });

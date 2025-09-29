@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-const recruiterSchema = mongoose.Schema({
+const employSchema = mongoose.Schema({
     
     firstName:{type:String, required:true},
     lastName:{type:String, },
@@ -11,10 +11,10 @@ const recruiterSchema = mongoose.Schema({
         unique:true
     },
     phoneNo:{
-        type:Number, 
-        required:true, 
+        type:String,
+        required:true,
         unique:true,
-        match:[/^[6-9][0-9]{9}$/,] 
+        match:[/^[6-9][0-9]{9}$/, "Invalid phone number"]
     },
     currentLocation:{type:String, required:true},
     description:{type:String, requirdd:true},
@@ -31,14 +31,28 @@ const recruiterSchema = mongoose.Schema({
         enum:['Active', 'Deactive', 'Blocked'],
         default:'Active'
     },
+    companyName:{
+        type:String,
+        required:true,
+    },
     activeRecruiter:{type: Boolean, default: true},
     deactiveRecruiter:{type: Boolean, default: false},
     blockedRecruiter: {type: Boolean, default: false},
+    role:{
+        type:String,
+        enum:["Recruiter", "Admin"],
+        required: true,
+    },
+    password:{
+        type:String, 
+        required:true, 
+    },
+    adminId:{type:String, unique:true},
 
 })
 
-recruiterSchema.pre("save", async function (next) {
-    if (!this.recruiterId) {
+employSchema.pre("save", async function (next) {
+    if (this.role === "Recruiter" && !this.recruiterId)  {
         const prefix = "REC"; 
         const randomDigit = Math.floor(1000 + Math.random() * 9000);    
         this.recruiterId = `${prefix}${randomDigit}`;  
@@ -46,5 +60,15 @@ recruiterSchema.pre("save", async function (next) {
     next();
 });
 
-const recruiter = mongoose.model('recruiter', recruiterSchema);
-export default recruiter;
+employSchema.pre("save", async function (next) {
+    if (this.role === "Admin" && !this.adminId) {
+        const prefix = "ADM"; 
+        const randomDigit = Math.floor(1000 + Math.random() * 9000);    
+        this.adminId = `${prefix}${randomDigit}`;  
+    }
+    next();
+});
+
+
+const employ = mongoose.model('employ', employSchema);
+export default employ;

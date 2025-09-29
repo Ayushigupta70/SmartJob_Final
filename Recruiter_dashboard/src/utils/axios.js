@@ -1,9 +1,10 @@
 import axios from 'axios';
-import {logout} from "../slice/RegisterSlice";
+import { logout } from "../slice/RegisterSlice";
 
 const instance = axios.create({
-     //baseURL: "https://smartjob-backend-fnhs.onrender.com/api/",
-    baseURL:"http://localhost:4000/api",
+    //baseURL: "https://smartjob-backend-fnhs.onrender.com/api/",
+    // baseURL: "http://localhost:4000/api",
+    baseURL: 'http://localhost:3300/api/v1/rrjob',
     headers: {
         "Content-Type": "application/json",
     },
@@ -24,7 +25,7 @@ instance.interceptors.response.use(
     (error) => {
         if (error.response?.status === 401) {
             // Token expired or invalid
-            store.dispatch(logout());  
+            store.dispatch(logout());
             window.location.href = "/login";  // redirect user
         }
         return Promise.reject(error);

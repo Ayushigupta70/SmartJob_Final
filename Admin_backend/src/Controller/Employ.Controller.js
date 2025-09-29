@@ -1,7 +1,9 @@
-import recruiter from "../Model/Recruiter.Model.js";
+import employ from "../Model/Employ.Model.js";
+import jwt from "jsonwebtoken";
+import bcrypt from "bcrypt";
 
 
-export const createRecruiter = async (req, res) => {
+export const createEmploy = async (req, res) => {
     console.log("Req body:", req.body);
     console.log("Req file:", req.file);
 
@@ -9,29 +11,33 @@ export const createRecruiter = async (req, res) => {
         const {
             firstName, lastName, gender, email, phoneNo,
             currentLocation, description, totalExperience,
-            level, status} = req.body;
+            level, status, role, companyName, password, confirmPassword} = req.body;
 
         // 1. Required fields check
         if (!firstName || !lastName || !gender || !email || !phoneNo ||
             !currentLocation || !description || !totalExperience ||
-            !level || !status) {
+            !level || !status ||!role ||!companyName ||!password ||!confirmPassword) {
             return res.status(400).json({ message: "All fields are required" });
         }
 
-        // 3. Duplicate check
-        const existingRecruiter = await recruiter.findOne({ email });
+        if(password !== confirmPassword){
+            return res.status(400).json({message: "Password don't Match"})
+        }
+
+        const existingRecruiter = await employ.findOne({ email });
         if (existingRecruiter) {
             return res.status(409).json({ message: "Recruiter already exists" });
         }
 
         // 4. Profile photo (safe check)
-        const recruiterImage = req.file?.recruiterImage?.[0]?.path;
+        const recruiterImage = req.file?.path ?? null;
 
-        // 6. Save recruiter
-        const saveRecruiter = new recruiter({
+        const hashedPassword = await bcrypt.hash(password, 10);
+        
+        const saveRecruiter = new employ({
             firstName, lastName, gender, email, phoneNo,
             currentLocation, description, totalExperience,
-            level, recruiterImage, status
+            level, recruiterImage, status, companyName, role, password:hashedPassword
         });
 
         await saveRecruiter.save();
@@ -44,13 +50,58 @@ export const createRecruiter = async (req, res) => {
     }
 };
 
-export const getAllRecruiter = async(req, res) => {
-    try{
-        const allRecruiter = await recruiter.find()
-        res.status(200).json(allRecruiter)
+export const login = async (req, res) => {
 
-        if(!allRecruiter){
-            res.status(400).json({message:'Recruiter not Found'})
+  try {
+      console.log("req", req.body)
+      const { email, password } = req.body;
+
+    const user = await employ.findOne({ email });
+    if (!user) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.password);
+    
+    if (!isMatch) {
+      return res.status(401).json({ message: "Invalid credentials" });
+    }
+     const token = jwt.sign(
+      { id: user._id, role: user.role, recruiterId: user.recruiterId, adminId: user.adminId },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    res.status(200).json({
+      message: "Login successful",
+      token,
+      role: user.role,
+      recruiterId: user.recruiterId,
+      adminId: user.adminId,
+      firstName: user.firstName,
+      lastName: user.firstName,
+      gender: user.gender,
+      email: user.email,
+      phoneNo: user.phoneNo,
+      currentLocation: user.currentLocation, 
+      description: user.description, 
+      totalExperience: user.totalExperience,
+      level: user.level, 
+      status: user.status,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+export const getAllEmploy = async(req, res) => {
+    try{
+        const allEmploy = await employ.find()
+        res.status(200).json(allEmploy)
+
+        if(!allEmploy){
+            res.status(400).json({message:'Employ not Found'})
         }
     }
     catch (error){
@@ -59,6 +110,8 @@ export const getAllRecruiter = async(req, res) => {
     }
 }
 
+// export const getR
+
 export const getRecruiterById = async(req, res) =>{
   const {recruiterId} = req.params;
   
@@ -66,7 +119,7 @@ export const getRecruiterById = async(req, res) =>{
     return res.status(400).json({message: "Recruiter ID is required"});
   }
   try{
-    const viewRecruiter = await recruiter.findOne({recruiterId});
+    const viewRecruiter = await employ.findOne({recruiterId});
     res.status(200).json(viewRecruiter)
 
     if(!viewRecruiter){
@@ -83,21 +136,35 @@ export const getRecruiterById = async(req, res) =>{
 
 export const updateRecruiter = async (req, res) => {
   const { recruiterId } = req.params;
+
   try {
-    const updateData = { ...req.body };
-    if (req.file) { 
+    const allowedUpdates = [
+      "firstName", "lastName", "gender", "phoneNo", "currentLocation",
+      "description", "totalExperience", "level", "companyName"
+    ];
+
+    const updateData = Object.fromEntries(
+      Object.entries(req.body).filter(([key]) => allowedUpdates.includes(key))
+    );
+
+    if (req.file) {
       updateData.recruiterImage = req.file.path;
     }
 
-    const existingRecruiter = await recruiter.findOneAndUpdate({ recruiterId }, updateData,
+    const existingRecruiter = await employ.findOneAndUpdate(
+      { recruiterId },
+      updateData,
       { new: true, runValidators: true }
-    )
+    );
 
     if (!existingRecruiter) {
       return res.status(404).json({ message: "Recruiter not found" });
     }
 
-    res.status(200).json({ message: "Recruiter updated successfully", recruiter: existingRecruiter });
+    res.status(200).json({
+      message: "Recruiter updated successfully",
+      employ: existingRecruiter,
+    });
 
   } catch (error) {
     console.error(error);
@@ -132,7 +199,7 @@ export const updateRecruiterStatus = async (req, res) => {
   }
 
   try {
-    const updateStatus = await recruiter.findOneAndUpdate(
+    const updateStatus = await employ.findOneAndUpdate(
       { recruiterId },
       updateFields,
       { new: true, runValidators: true }
@@ -153,7 +220,7 @@ export const updateRecruiterStatus = async (req, res) => {
 
 export const getAllRecruiterCount = async (req, res) => {
   try {
-    const totalCount = await recruiter.countDocuments();
+    const totalCount = await employ.countDocuments();
     res.status(200).json({message:"Total Recruiter", Count: totalCount});
   } 
   catch (error) {
@@ -164,7 +231,7 @@ export const getAllRecruiterCount = async (req, res) => {
 
 export const getActiveRecruiterCount = async(req, res) =>{
   try{
-      const activeRecruiter = await recruiter.countDocuments({activeRecruiter: true})
+      const activeRecruiter = await employ.countDocuments({activeRecruiter: true})
       return res.status(200).json({message: "Active Recruiter", Count: activeRecruiter })
   }
   catch (error) {
@@ -175,7 +242,7 @@ export const getActiveRecruiterCount = async(req, res) =>{
 
 export const getDectiveRecruiterCount = async(req, res) =>{
   try{
-      const deactiveRecruiter = await recruiter.countDocuments({deactiveRecruiter: true})
+      const deactiveRecruiter = await employ.countDocuments({deactiveRecruiter: true})
       return res.status(200).json({message: "Deactive Recruiter", Count: deactiveRecruiter })
   }
   catch (error) {
@@ -186,7 +253,7 @@ export const getDectiveRecruiterCount = async(req, res) =>{
 
 export const getBlockedRecruiterCount = async(req, res) =>{
   try{
-      const blockedRecruiter = await recruiter.countDocuments({blockedRecruiter: true})
+      const blockedRecruiter = await employ.countDocuments({blockedRecruiter: true})
       return res.status(200).json({message: "Blocked Recruiter", Count: blockedRecruiter })
   }
   catch (error) {
